@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - Mi lista</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            /* CAMBIO: Se reemplaza el color sólido por un gradiente rojo-negro */
+            background-color: #141414; /* Color de respaldo */
+            background-image: radial-gradient(ellipse at top, rgba(120, 20, 20, 0.5) 0%, #141414 60%);
+            color: #fff;
+        }
+
+        .page-container {
+            /* Hacemos transparente este contenedor para que se vea el fondo del body */
+            background-color: transparent;
+        }
+        
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background: #141414;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .left-nav { display: flex; align-items: center; }
+        .main-header .netflix-logo { width: 90px; margin-right: 25px; }
+
+        nav ul { list-style: none; margin: 0; padding: 0; display: flex; }
+        nav ul li { margin-right: 20px; }
+        nav ul li a { color: #e5e5e5; text-decoration: none; font-size: 14px; transition: color 0.3s; }
+        nav ul li a:hover, nav ul li a.active { color: #fff; font-weight: bold; }
+
+        .right-nav { display: flex; align-items: center; }
+        .search-box { display: flex; align-items: center; background:transparent; border: 1px solid #ccc; padding: 4px 8px; border-radius: 4px;}
+        .search-box .search-icon { width: 18px; height: 18px; filter: invert(1); margin-right: 5px;}
+        .search-box input { background: transparent; border: none; color: white; outline: none; }
+
+        .profile-dropdown { margin-left: 20px; position: relative; cursor: pointer; display: flex; align-items: center; }
+        .profile-dropdown img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+        .profile-dropdown:hover .dropdown-content { display: block; }
+        
+        .dropdown-content { display: none; position: absolute; background-color: rgba(0, 0, 0, 0.9); min-width: 180px; z-index: 1; right: 0; top: 40px; border: 1px solid rgba(255,255,255,0.15); }
+        .dropdown-content a { color: white; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; }
+        .dropdown-content a:hover { background-color: #333; }
+
+        main { padding: 0 50px; }
+        .main-title { font-size: 2.5rem; margin-top: 20px; margin-bottom: 30px;}
+
+        /* Estilos para la cuadrícula de Mi Lista */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .movie-item { 
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .movie-item img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .movie-item:hover { 
+            transform: scale(1.05); 
+        }
+
+        .movie-item:hover img { 
+            transform: none; 
+        }
+
+        .movie-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .movie-item::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: white;
+            text-shadow: 0 0 15px rgba(0,0,0,0.7);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 2;
+        }
+
+        .movie-item:hover::before,
+        .movie-item:hover::after {
+            opacity: 1;
+        }
+
+        .tag {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background-color: #e50914;
+            color: white;
+            padding: 3px 8px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 3px;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <header class="main-header">
+            <div class="left-nav">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/2560px-Netflix_2015_logo.svg.png" alt="Netflix Logo" class="netflix-logo">
+                <nav>
+                    <ul>
+                        <li><a href="#" id="home-link">Inicio</a></li>
+                        <li><a href="#" id="series-link">Series</a></li>
+                        <li><a href="#" id="peliculas-link">Películas</a></li>
+                        <li><a href="#" id="milista-link" class="active">Mi lista</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="right-nav">
+                <form onsubmit="handleSearch(event)">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Buscar">
+                    </div>
+                </form>
+                <div class="profile-dropdown">
+                    <img src="https://i.ibb.co/6YZn92S/profile-pic.png" alt="Perfil" id="profile-img">
+                    <!-- CÓDIGO CORRECTO ▼ -->
+<div class="dropdown-content">
+    <a href="profiles.html">Cambiar perfil</a> <!-- ¡Enlace corregido! -->
+    <a id="cuenta-link" href="#">Configuración</a>
+    <a href="#" onclick="logout()">Cerrar sesión</a>
+</div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <h1 class="main-title">Mi lista</h1>
+            <div class="grid-container">
+                <div class="movie-item"><img src="https://is1-ssl.mzstatic.com/image/thumb/Video113/v4/51/fb/ec/51fbec49-a63b-b978-b803-e3f4a7a8d898/contsched.bjljohtf.lsr/1200x675.jpg" alt="Angry Birds 2"></div>
+                <div class="movie-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXNs2GJXs7_tCcIe_FpL95vHZ75AEGD4vQww&s" alt="Los Pitufos 2"></div>
+                <div class="movie-item"><img src="https://m.media-amazon.com/images/S/pv-target-images/08880fdfdcbb0af7a0e4a8a00fcf340920410ee9aebe939ad915abdab0f11145.jpg" alt="Los Pequeños Traviesos"></div>
+                <div class="movie-item"><img src="https://m.media-amazon.com/images/S/pv-target-images/46d6124af717d8d54694357897b6a90091c43c1c8b394a4ad2e4758fbeaf28b5.jpg" alt="Los Croods"></div>
+                <div class="movie-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT025IGad3_p6SYUjwe5eXl3r46brW6gk91UA&s" alt="Jumanji: El Siguiente Nivel"></div>
+                <div class="movie-item"><img src="https://tse2.mm.bing.net/th/id/OIP.egjQpOEZRpqZb9wylzQ6aAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Guerra de Papás 2"></div>
+                <div class="movie-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJkF1tiu25M6efkXWF_qatRn2Vq0go3vF8uQ&s" alt="Alquiler de Padrinos"></div>
+                <div class="movie-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNWHVX6pVqGRss_Cvybq3hOtUTWi86Qk_x7w&s" alt="Escuela Nocturna"></div>
+                <div class="movie-item"><img src="https://imgs.search.brave.com/wKln4Z4OdvB0dcvARrfWRplj6cAV9vofLNrelUP4_Nw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9vY2Mt/MC0xOTEtNDQ0LjEu/bmZseHNvLm5ldC9k/bm0vYXBpL3Y2LzZB/WVkzN2pmZE82aHBY/Y01qZjlZdTVjbm1P/MC9BQUFBQlpBdUpy/WUZ3b0ZQdndFRk5o/Z3ZpTFVtRGZZc2Y2/NVlZdUdmZzZPVzdD/eWs1dGdOdHdxNlp0/dTlUSE1TMnVJSU0x/XzgxLVE3WGpLT1M1/ejI1MndLZmIyNlM4/ZWJieDJUdFhDdS5q/cGc_cj02ZDc" alt="El Gato con Botas: El Último Deseo"></div>
+                <div class="movie-item"><img src="https://imgs.search.brave.com/oCT3rzlnD9Z4jOspVEJau0_F6S_JF_rHXxAzOUZDJlY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/bGF2YW5ndWFyZGlh/LmNvbS9wZWxpY3Vs/YXMtc2VyaWVzL2lt/YWdlcy9hbGwvbW92/aWUvYmFja2Ryb3Bz/LzIwMTUvOC9tb3Zp/ZS0yNDkwNzAvdzEy/ODAvcGF5dTkxc0dD/V3hSRXNkN3dEQVpm/ZEhHUzF3LmpwZw" alt="Hitman"></div>
+                <div class="movie-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKt-BfhgefFcw916-HBq2n3BoRQy6_IsIWuzpjK21W-Ef6tARNeMsAMGp-kqQQ82ww0lY&usqp=CAU" alt="Un Príncipe en Nueva York 2"><span class="tag">Nos deja pronto</span></div>
+                <div class="movie-item"><img src="https://tse1.mm.bing.net/th/id/OIP.MsXecU6LDPcTqG9LP9BxbAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Vacaciones Desastrosas"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

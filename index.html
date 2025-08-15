@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #141414; 
+            background-image: radial-gradient(ellipse at bottom, rgba(120, 20, 20, 0.5) 0%, #141414 60%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .home-container { 
+            background-color: transparent; 
+        }
+
+        .home-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 10%, rgba(0,0,0,0));
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+        .left-nav { display: flex; align-items: center; }
+        .home-header .netflix-logo { width: 100px; margin-right: 25px; }
+        nav ul { list-style: none; margin: 0; padding: 0; display: flex; }
+        nav ul li { margin-right: 20px; }
+        nav ul li a { color: #e5e5e5; text-decoration: none; font-size: 14px; transition: color 0.3s; }
+        nav ul li a:hover, nav ul li a.active { color: #fff; font-weight: bold; }
+        .right-nav { display: flex; align-items: center; }
+        .search-box input { background: transparent; border: 1px solid #fff; color: white; padding: 5px 10px; border-radius: 4px; }
+        .profile-dropdown { margin-left: 20px; position: relative; cursor: pointer; display: flex; align-items: center; }
+        .profile-dropdown img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+        .profile-dropdown span { margin-left: 10px; }
+        .dropdown-content { display: none; position: absolute; background-color: rgba(0, 0, 0, 0.9); min-width: 180px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1; right: 0; top: 40px; border: 1px solid rgba(255,255,255,0.15); }
+        .dropdown-content a { color: white; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; }
+        .dropdown-content a:hover { background-color: #333; }
+        .profile-dropdown:hover .dropdown-content { display: block; }
+        main { padding: 0; }
+        .hero-section {
+            height: 90vh;
+            background-size: cover;
+            background-position: center top;
+            display: flex;
+            align-items: center;
+            padding-left: 50px;
+            position: relative;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(20,20,20,1) 20%, transparent 70%), linear-gradient(to top, #141414 5%, transparent 25%);
+        }
+        .hero-content { position: relative; z-index: 2; max-width: 40%; }
+        .hero-content h1 { font-size: 3.5rem; margin-bottom: 0.5em; }
+        .hero-content p { font-size: 1.2rem; }
+        .hero-buttons button { padding: 12px 25px; margin-right: 10px; border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .play-button { background-color: white; color: black; }
+        .add-list-button { background-color: rgba(109, 109, 110, 0.7); color: white; }
+        .content-wrapper { padding: 0 50px; margin-top: -150px; position: relative; z-index: 5; }
+        .content-row { margin-bottom: 50px; }
+        .content-row h2 { font-size: 1.5rem; }
+        .movies { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; }
+        .movies::-webkit-scrollbar { display: none; }
+        
+        .movie-item {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .movie-item img {
+            width: 250px;
+            height: 140px;
+            border-radius: 4px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .movie-item::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            font-size: 40px;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.6);
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 2;
+        }
+        
+        .movie-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .movie-item:hover {
+            transform: scale(1.05);
+        }
+
+        .movie-item:hover::before,
+        .movie-item:hover::after {
+            opacity: 1;
+        }
+        
+        .movie-item:hover::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .movies img:hover { 
+            transform: none; 
+        }
+
+        /* ESTILOS ORIGINALES DEL FOOTER */
+        footer { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; margin-top: 50px; }
+        .footer-links a { color: #808080; text-decoration: none; margin-right: 15px; font-size: 13px; }
+        .social-media img { width: 24px; margin-left: 15px; }
+        /* FIN DE ESTILOS ORIGINALES */
+
+        #video-player-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            display: none; 
+            align-items: center; justify-content: center;
+        }
+        #video-player-container {
+            position: relative; width: 80%; max-width: 900px;
+            background-color: #000;
+        }
+        #video-player { width: 100%; display: block; }
+        #close-player {
+            position: absolute; top: -40px; right: 0;
+            color: #fff; font-size: 40px; font-weight: bold;
+            cursor: pointer; transition: transform 0.2s;
+        }
+        #close-player:hover { transform: scale(1.1); }
+
+        /* --- CÓDIGO CSS AÑADIDO --- */
+        .footer-links span {
+            color: #555;
+        }
+        .footer-links a {
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        .social-media {
+            display: flex;
+            gap: 20px;
+        }
+        .social-media a {
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .social-media a:hover {
+            opacity: 1;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: #181818;
+            padding: 30px 40px;
+            border-radius: 6px;
+            max-width: 750px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            color: #fff;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #ccc;
+            transition: color 0.2s, transform 0.2s;
+        }
+        .modal-close:hover {
+            color: #fff;
+            transform: rotate(90deg);
+        }
+        .modal-content h2 {
+            font-size: 24px;
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .modal-content p, .modal-content li {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #e5e5e5;
+        }
+        /* --- FIN DEL CÓDIGO CSS AÑADIDO --- */
+    </style>
+</head>
+<body>
+    <div class="home-container">
+        <header class="home-header">
+            <div class="left-nav">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/2560px-Netflix_2015_logo.svg.png" alt="Netflix Logo" class="netflix-logo">
+                <nav>
+                    <ul>
+                        <li><a href="#" id="home-link" class="active">Inicio</a></li>
+                        <li><a href="#" id="series-link">Series</a></li>
+                        <li><a href="#" id="peliculas-link">Películas</a></li>
+                        <li><a href="#" id="milista-link">Mi lista</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="right-nav">
+                <form onsubmit="handleSearch(event)">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Buscar">
+                    </div>
+                </form>
+                <div class="profile-dropdown">
+                    <img src="" alt="Perfil" id="profile-img">
+                    <span id="profile-name"></span>
+                    <div class="dropdown-content">
+                        <a href="profiles.html">Cambiar perfil</a> 
+                        <a id="cuenta-link" href="#">Configuración</a>
+                        <a href="#" onclick="logout()">Cerrar sesión</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero-section" style="background-image: url('https://imgs.search.brave.com/_gbO_3pUpAlKOOZ_TvUxg-3iKFeErfyjnWeP9meBn0c/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93YWxs/cGFwZXJjYXQuY29t/L3cvZnVsbC80Lzcv/Ni8zMDY3MDQtMjU2/MHgxNjAwLWRlc2t0/b3AtaGQtbWFkLW1h/eC1iYWNrZ3JvdW5k/LmpwZw');">
+                <div class="hero-content">
+                    <h1>Bienvenidos a Netflix</h1>
+                    <p>Tu plataforma para películas, series y más...</p>
+                    <div class="hero-buttons">
+                        <button class="play-button">Ver ahora</button>
+                        <button class="add-list-button">Agregar a mi lista</button>
+                    </div>
+                </div>
+            </section>
+            
+            <div class="content-wrapper">
+                <section class="content-row">
+                    <h2>Tendencia hoy</h2>
+                    <div class="movies">
+                        <div class="movie-item" data-video-src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">
+                            <img src="https://imgs.search.brave.com/zPtCl88s4Z0_wpxr_Mtp4lUeKXR3RNnbabg8Bus0Kus/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zLmFm/aWNpb25hZG9zLmNv/bS5ici9pbWFnZW5z/L2ZhLWRlLXN0cmFu/Z2VyLXRoaW5ncy1k/ZXNjdWJyYS1hLXRo/ZXNzYWxoeWRyYS1v/LW5vdm8tbW9uc3Ry/by1kYS1zZWd1bmRh/LXRlbXBvcmFkYV93/LmpwZw" alt="Stranger Things">
+                        </div>
+                        <div class="movie-item" data-video-src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4">
+                            <img src="https://imgs.search.brave.com/fhKNBWQq5b9XVLxOWSGJhIxbOB74NkHNYmqVoCZCbAg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9teC53/ZWIuaW1nMi5hY3N0/YS5uZXQvY182NDBf/MzYwL2ltZy82MS81/YS82MTVhZDBiMmY1/ZjRhY2JiMTE4Zjgy/OTE0NzU5N2MxMC5w/bmc" alt="Extraction">
+                        </div>
+                        <div class="movie-item" data-video-src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4">
+                            <img src="https://imgs.search.brave.com/1DoKMQQ8VmkX_kqAH7KdQmXL12jUosFY4XIN4BBNO0A/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9ydHZj/LWFzc2V0cy1yYWRp/b25pY2EzLnMzLmFt/YXpvbmF3cy5jb20v/czNmcy1wdWJsaWMv/c3R5bGVzL2FydGlj/dWxvXzc2MHg0MjIv/cHVibGljLzIwMjUt/MDYvSm9obi1XaWNr/LW9yZGVuLWNyb25v/bG9naWNvLXBlbGlj/dWxhcy5qcGVnP2l0/b2s9d0hOaE9rNEQ" alt="John Wick">
+                        </div>
+                        <div class="movie-item">
+                            <img src="https://imgs.search.brave.com/z5gUQUptdaG0tY_a1GFbjlSIko2xga2Jm6M_uk4-K5I/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/ZWxlc3BlY3RhZG9y/LmNvbS9yZXNpemVy/L3YyL0g1UEpPUEwz/QkZENjVBWUtITEoy/WVZRRDZNLmpwZz9h/dXRoPWNlOGI3YTJl/ODY3NmYzMTZiNzEw/NGMxMTNkMjliZGVi/NmJjMjllNzk4NDhj/ODZiMWZjMzhmN2M3/YTcxNTZlODgmd2lk/dGg9OTIwJmhlaWdo/dD02MTMmc21hcnQ9/dHJ1ZSZxdWFsaXR5/PTcw" alt="Viaje 2: La Isla Misteriosa">
+                        </div>
+                        <div class="movie-item">
+                             <img src="https://imgs.search.brave.com/ZUBFH0eqTEPRBIOJkezCpWd3VJgE2Fvw_RIaATFoPS4/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly91cGxv/YWQud2lraW1lZGlh/Lm9yZy93aWtpcGVk/aWEvY29tbW9ucy8w/LzA1L0R1bmVfU2Fu/ZHdvcm0ucG5n" alt="Dune">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="content-row">
+                    <h2>Películas de acción</h2>
+                    <div class="movies">
+                        <div class="movie-item">
+                            <img src="https://imgs.search.brave.com/ldACK8_xcDH5lvhQQfTsF-PtFcqjsto9kf9fBN7-vpk/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9lcy53/ZWIuaW1nMy5hY3N0/YS5uZXQvY180MDBf/MjI1L25ld3N2Ny8y/Mi8wNi8wMy8xNS8w/NS8wMzg1Njc1Lmpw/Zw" alt="Fast & Furious X">
+                        </div>
+                        <div class="movie-item">
+                            <img src="https://imgs.search.brave.com/T1hG7l0rinRnUkdYBa-24eqNC5KoXOYPjmD5K0lQT4A/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9ncmVl/bmhvdXNlLmh1bHUu/Y29tL2FwcC91cGxv/YWRzL3NpdGVzLzEx/LzIwMjUvMDUvTWlz/c2lvbkltcG9zc2li/bGUzX1RBX0wxNzhf/Mzg0MHgyMTYwLTEt/MTAyNHg1NzYuanBn" alt="Mission Impossible 3">
+                        </div>
+                        <div class="movie-item">
+                            <img src="https://imgs.search.brave.com/RDM4dMc5Ya6YG7bm_FBeX9Mda4nO6bDENjDkEDM6ZOE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93YWxs/cGFwZXJhY2Nlc3Mu/Y29tL2Z1bGwvMTA5/NzEzMi5qcGc" alt="Narcos">
+                        </div>
+                        <div class="movie-item">
+                            <img src="https://imgs.search.brave.com/GCMDmImhcFwaGqvIvgQY4himGF4WpvVtjREiLld66LE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tLm1l/ZGlhLWFtYXpvbi5j/b20vaW1hZ2VzL00v/TVY1QlpUaGpPRGMx/Tm1VdE4yTmtOeTAw/TnpKaUxXRmhOR0V0/WldOaU1USm1OR0ps/TVRZM1hrRXlYa0Zx/Y0djQC5qcGc" alt="Furiosa">
+                        </div>
+                        <div class="movie-item">
+                            <img src="https://imgs.search.brave.com/tQbEwYA10M3kFGmVmbFtKmck2q2x4LsQFgVq-dXRTq4/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzL2ZkL2I2/LzZhL2ZkYjY2YTE5/MjgxNDRiYWQxMDMy/NmZjZmZhYjc4ZThh/LmpwZw" alt="Big Mama">
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <footer>
+            <!-- CÓDIGO HTML AÑADIDO (reemplaza el comentario original) -->
+            <div class="footer-links">
+                <a id="show-contact-modal">Contacto</a>
+                <span>|</span>
+                <a id="show-help-modal">Ayuda</a>
+                <span>|</span>
+                <a id="show-terms-modal">Términos</a>
+                <span>|</span>
+                <a id="show-privacy-modal">Privacidad</a>
+            </div>
+            <div class="social-media">
+                <a href="https://facebook.com/netflix" target="_blank" rel="noopener noreferrer">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/Facebook_icon.svg" alt="Facebook">
+                </a>
+                <a href="https://instagram.com/netflix" target="_blank" rel="noopener noreferrer">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram">
+                </a>
+                <a href="https://youtube.com/netflix" target="_blank" rel="noopener noreferrer">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YouTube">
+                </a>
+            </div>
+            <!-- FIN DEL CÓDIGO HTML AÑADIDO -->
+        </footer>
+    </div>
+
+    <div id="video-player-overlay">
+        <div id="video-player-container">
+            <span id="close-player">&times;</span>
+            <video id="video-player" controls autoplay>
+                <source id="video-source" src="" type="video/mp4">
+                Tu navegador no soporta la etiqueta de video.
+            </video>
+        </div>
+    </div>
+
+    <!-- CÓDIGO HTML AÑADIDO (ventanas modales) -->
+    <div id="contact-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Centro de Ayuda y Contacto</h2>
+            <p><strong>¿Necesitas ayuda?</strong> La forma más rápida de obtenerla es a través de nuestro Centro de Ayuda en línea. Si no encuentras lo que buscas, puedes contactarnos directamente.</p>
+            <p>Inicia un <strong>chat en vivo</strong> o <strong>solicita una llamada</strong> a través de la aplicación de Netflix para obtener asistencia inmediata. Nuestro equipo está disponible 24/7.</p>
+        </div>
+    </div>
+    <div id="help-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Preguntas Frecuentes</h2>
+            <p><strong>¿Cómo puedo cambiar mi plan?</strong></p>
+            <p>Puedes cambiar de plan en cualquier momento desde tu "Cuenta" y seleccionando "Cambiar de plan". La actualización será inmediata.</p>
+            <p><strong>¿Cómo funcionan los perfiles infantiles?</strong></p>
+            <p>Los perfiles para niños incluyen controles parentales y una interfaz visual que les ayuda a encontrar sus programas favoritos en un espacio seguro.</p>
+        </div>
+    </div>
+    <div id="terms-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Términos de Uso</h2>
+            <p>Última actualización: 4 de junio de 2025</p>
+            <p>El servicio de Netflix es para tu uso personal, no comercial. La cuenta de Netflix no puede ser compartida con individuos que no vivan en tu hogar.</p>
+        </div>
+    </div>
+    <div id="privacy-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Declaración de Privacidad</h2>
+            <p>Tu privacidad es importante para nosotros. Esta declaración explica qué datos personales recopilamos y cómo los usamos para proporcionar y personalizar nuestros servicios, como recomendarte series y películas.</p>
+        </div>
+    </div>
+    <!-- FIN DEL CÓDIGO HTML AÑADIDO -->
+    
+    <script src="script.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // CÓDIGO ORIGINAL (SIN MODIFICAR)
+            const movieItems = document.querySelectorAll('.movie-item');
+            const playerOverlay = document.getElementById('video-player-overlay');
+            const videoPlayer = document.getElementById('video-player');
+            const videoSource = document.getElementById('video-source');
+            const closeButton = document.getElementById('close-player');
+
+            movieItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const videoSrc = this.dataset.videoSrc;
+                    if (videoSrc) {
+                        videoSource.setAttribute('src', videoSrc);
+                        videoPlayer.load();
+                        playerOverlay.style.display = 'flex';
+                    }
+                });
+            });
+
+            function closePlayer() {
+                playerOverlay.style.display = 'none';
+                videoPlayer.pause();
+                videoSource.setAttribute('src', '');
+            }
+
+            closeButton.addEventListener('click', closePlayer);
+            playerOverlay.addEventListener('click', function(event) {
+                if (event.target === playerOverlay) {
+                    closePlayer();
+                }
+            });
+            // FIN DEL CÓDIGO ORIGINAL
+
+            // --- CÓDIGO JS AÑADIDO ---
+            const modalTriggers = {
+                'show-contact-modal': 'contact-modal',
+                'show-help-modal': 'help-modal',
+                'show-terms-modal': 'terms-modal',
+                'show-privacy-modal': 'privacy-modal'
+            };
+
+            function openModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) modal.classList.add('visible');
+            }
+
+            function closeModal() {
+                document.querySelectorAll('.modal-overlay.visible').forEach(modal => {
+                    modal.classList.remove('visible');
+                });
+            }
+
+            for (const triggerId in modalTriggers) {
+                const triggerElement = document.getElementById(triggerId);
+                if(triggerElement) {
+                    triggerElement.addEventListener('click', function() {
+                        openModal(modalTriggers[triggerId]);
+                    });
+                }
+            }
+
+            document.querySelectorAll('.modal-close').forEach(button => {
+                button.addEventListener('click', closeModal);
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(event) {
+                    if (event.target === overlay) closeModal();
+                });
+            });
+            // --- FIN DEL CÓDIGO JS AÑADIDO ---
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - Series</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            /* CAMBIO: Se reemplaza el color sólido por un gradiente rojo-negro */
+            background-color: #141414; /* Color de respaldo para navegadores antiguos */
+            background-image: radial-gradient(ellipse at top, rgba(120, 20, 20, 0.5) 0%, #141414 60%);
+            color: #fff;
+        }
+
+        /* Hacemos transparente el contenedor para que el fondo del body se vea */
+        .series-container {
+            background: transparent;
+        }
+        
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background: #141414; /* Fondo sólido para la cabecera en esta página */
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .left-nav { display: flex; align-items: center; }
+        .main-header .netflix-logo { width: 100px; margin-right: 25px; }
+
+        nav ul { list-style: none; margin: 0; padding: 0; display: flex; }
+        nav ul li { margin-right: 20px; }
+        nav ul li a { color: #e5e5e5; text-decoration: none; font-size: 14px; transition: color 0.3s; }
+        nav ul li a:hover, nav ul li a.active { color: #fff; font-weight: bold; }
+
+        .right-nav { display: flex; align-items: center; }
+        .search-box { display: flex; align-items: center; background:transparent; border: 1px solid #ccc; padding: 4px; border-radius: 4px;}
+        .search-box .search-icon { width: 18px; height: 18px; filter: invert(1); margin-right: 5px;}
+        .search-box input { background: transparent; border: none; color: white; outline: none; }
+
+        .profile-dropdown { margin-left: 20px; position: relative; cursor: pointer; display: flex; align-items: center; }
+        .profile-dropdown img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+        .profile-dropdown:hover .dropdown-content { display: block; }
+        
+        .dropdown-content { display: none; position: absolute; background-color: rgba(0, 0, 0, 0.9); min-width: 180px; z-index: 1; right: 0; top: 40px; border: 1px solid rgba(255,255,255,0.15); }
+        .dropdown-content a { color: white; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; }
+        .dropdown-content a:hover { background-color: #333; }
+
+        main { padding: 0 50px; }
+        .main-title { font-size: 2.5rem; margin-top: 20px; margin-bottom: 30px;}
+
+        .content-row { margin-bottom: 40px; }
+        .content-row h2 { font-size: 1.5rem; }
+        
+        .row-container { position: relative; }
+        .movies { display: flex; gap: 10px; overflow-x: hidden; /* Ocultamos la barra de scroll */ scroll-behavior: smooth; padding: 10px 0;}
+        
+        .movie-item {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .movie-item img { 
+            width: 280px; 
+            height: 160px; 
+            border-radius: 4px; 
+            object-fit: cover; 
+            display: block;
+        }
+        
+        .movie-item:hover { 
+            transform: scale(1.05);
+        }
+        
+        .movies img:hover { 
+            transform: none; 
+        }
+
+        .movie-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .movie-item::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: white;
+            text-shadow: 0 0 15px rgba(0,0,0,0.7);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 2;
+        }
+        
+        .movie-item:hover::before,
+        .movie-item:hover::after {
+            opacity: 1;
+        }
+
+        .scroll-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(20, 20, 20, 0.7);
+            border: none;
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            z-index: 6;
+            padding: 15px 5px;
+            border-radius: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .row-container:hover .scroll-arrow { opacity: 1; }
+        .scroll-arrow.left { left: -30px; }
+        .scroll-arrow.right { right: -30px; }
+    </style>
+</head>
+<body>
+    <div class="series-container">
+        <header class="main-header">
+            <div class="left-nav">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/2560px-Netflix_2015_logo.svg.png" alt="Netflix Logo" class="netflix-logo">
+                <nav>
+                    <ul>
+                        <li><a href="#" id="home-link">Inicio</a></li>
+                        <li><a href="#" class="active">Series</a></li>
+                        <li><a href="#" id="peliculas-link">Películas</a></li>
+                        <li><a href="#" id="milista-link">Mi lista</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="right-nav">
+                <form onsubmit="handleSearch(event)">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Buscar">
+                    </div>
+                </form>
+                <!-- CÓDIGO CORRECTO ▼ -->
+<div class="dropdown-content">
+    <a href="profiles.html">Cambiar perfil</a> <!-- ¡Enlace corregido! -->
+    <a id="cuenta-link" href="#">Configuración</a>
+    <a href="#" onclick="logout()">Cerrar sesión</a>
+</div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <h1 class="main-title">Series</h1>
+
+            <section class="content-row">
+                <h2>Series original</h2>
+                <div class="row-container">
+                    <button class="scroll-arrow left" onclick="scrollRow('original-series', -1)">&#x276E;</button>
+                    <div class="movies" id="original-series">
+                        <div class="movie-item"><img src="https://th.bing.com/th/id/OIP.zhqRLfH2tk4nDiCpivusMwHaEK?w=315&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" alt="The Witcher"></div>
+                        <div class="movie-item"><img src="https://www.themoviedb.org/t/p/w533_and_h300_bestv2/gFZriCkpJYsApPZEF3jhxL4yLzG.jpg" alt="La Casa de Papel"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/-rijzHDNeNB8aWIytfPjLoP7LNtS_DTSnjuDZpTysnc/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zLWNk/bi1zai5ldS1jZW50/cmFsLTEubGlub2Rl/b2JqZWN0cy5jb20v/Z3JleXMtYW5hdG9t/eS9oZHR2LndlYnA" alt="Grey's Anatomy"></div>
+                        <div class="movie-item"><img src="https://www.themoviedb.org/t/p/w533_and_h300_bestv2/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg" alt="Breaking Bad"></div>
+                    </div>
+                    <button class="scroll-arrow right" onclick="scrollRow('original-series', 1)">&#x276F;</button>
+                </div>
+            </section>
+
+            <section class="content-row">
+                <h2>Tendencia</h2>
+                <div class="row-container">
+                    <button class="scroll-arrow left" onclick="scrollRow('trending-series', -1)">&#x276E;</button>
+                    <div class="movies" id="trending-series">
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/_JtO6HfpE8Km-0E8LNbhZU_galddLqoq929qLOf8Sww/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93YWxs/cGFwZXJjYXQuY29t/L3cvZnVsbC8yL2Qv/MS8xNzQ1NzkzLTE5/MjB4MTA4MC1kZXNr/dG9wLTEwODBwLWRh/cmstdHYtc2VyaWVz/LXdhbGxwYXBlci1w/aG90by5qcGc" alt="Dark"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/1yozRc2WhWgFt9ESxUkPxJDZky4KQJb3grcdaMrQltQ/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWcu/eW91dHViZS5jb20v/dmkvdHNVMEFXU0FL/SG8vbXFkZWZhdWx0/LmpwZw" alt="The Last Kingdom"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/kP6ivMh2A7JEquYPdEG6dKb2rnbWToC7UbXIFxxPhMU/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93YWxs/cGFwZXJjYXQuY29t/L3cvZnVsbC81LzAv/My8yMDczNDYwLTE5/MjB4MTA4MC1kZXNr/dG9wLWZ1bGwtaGQt/dmlraW5ncy10di1z/ZXJpZXMtd2FsbHBh/cGVyLXBob3RvLmpw/Zw" alt="Vikings"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/Zvp_gD_vNs_jyfl1xBGekXoYhi94KOj60ReXUBKwOXQ/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTI0/MjE1MjA2OS9lcy9m/b3RvL3ZpZXctb2Yt/dGhlLWJhY2tkcm9w/LWZvci10aGUtd29y/bGQtcHJlbWllcmUt/b2YtaGJvLW9yaWdp/bmFsLWRyYW1hLXNl/cmllcy1ob3VzZS1v/Zi10aGUtZHJhZ29u/LmpwZz9zPTYxMng2/MTImdz0wJms9MjAm/Yz14STlHZjhrQy1U/bXB2ZkhrSWFRSnky/cWFWRzBWX0VLN3RB/ei1pQUFDcXd3PQ" alt="House of the Dragon"></div>
+                    </div>
+                    <button class="scroll-arrow right" onclick="scrollRow('trending-series', 1)">&#x276F;</button>
+                </div>
+            </section>
+
+            <section class="content-row">
+                <h2>Series de terror</h2>
+                <div class="row-container">
+                     <button class="scroll-arrow left" onclick="scrollRow('horror-series', -1)">&#x276E;</button>
+                    <div class="movies" id="horror-series">
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/HSLVbypPnCbpXCBayBi-QsuIGJuO1SWe0IcVtLkrQKE/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF0/aWMxLnNyY2RuLmNv/bS93b3JkcHJlc3Mv/d3AtY29udGVudC91/cGxvYWRzLzIwMjQv/MDcvdGhlLWhhdW50/aW5nLW9mLWhpbGwt/aG91c2UtbmV0Zmxp/eC1wcm9tb3Rpb25h/bC1pbWFnZS12aWN0/b3JpYS1wZWRyZXR0/aS5qcGc" alt="The Haunting of Hill House"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/copfsTBDeM8O8hFDwnYPLxy_gERWKeSg9F2L0SgDJI8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly92aHgu/aW1naXgubmV0L2Zy/ZWQvYXNzZXRzL2Zk/OTA5N2VmLTA3MGUt/NDhjYi1iZTA5LTZi/MzAyNmE2NTczZS5q/cGc_YXV0bz1mb3Jt/YXQsY29tcHJlc3Mm/Zml0PWNyb3AmaD03/MjAmcT03NSZ3PTEy/ODA" alt="Marianne"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/9Da7yFHNndiusH8NhGxB2wGKATHkSUJZB6Gm8_bcBHc/rs:fit:0:180:1:0/g:ce/aHR0cHM6Ly9vY2Mt/MC04MTA0LTE3NDAu/MS5uZmx4c28ubmV0/L2RubS9hcGkvdjYv/UXMwMG1LQ3BSdnJr/bDNIWkFONUt3RUwx/a3BFL0FBQUFCU2ow/R2pveWhZaW9oVkxP/YnZhWUJMVmN6c0l0/UlF2cGdweFJkMU5W/dC1EamRqNTdTT0V5/c3MtZGJGZWIzeWIt/SlpjTG5xMnoxSWNC/UTVrNHIwUG5xNkNh/bzZudWJsR3JLY00u/anBnP3I9NGUw" alt="Be Not Afraid"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/Ip_hSeNvaJB3iyvUmiEaL9n3S1YGlIigyxbcClDcd50/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pLmVi/YXlpbWcuY29tL2lt/YWdlcy9nL01kNEFB/T1N3enM5bVhlTU8v/cy1sNTAwLmpwZw" alt="Scream"></div>
+                    </div>
+                     <button class="scroll-arrow right" onclick="scrollRow('horror-series', 1)">&#x276F;</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

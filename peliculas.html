@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - Películas</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            /* CAMBIO: Se reemplaza el color sólido por un gradiente rojo-negro */
+            background-color: #141414; /* Color de respaldo */
+            background-image: radial-gradient(ellipse at top, rgba(120, 20, 20, 0.5) 0%, #141414 60%);
+            color: #fff;
+        }
+
+        .page-container {
+            /* Hacemos transparente este contenedor para que se vea el fondo del body */
+            background-color: transparent;
+        }
+        
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background: #141414;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .left-nav { display: flex; align-items: center; }
+        .main-header .netflix-logo { width: 90px; margin-right: 25px; }
+
+        nav ul { list-style: none; margin: 0; padding: 0; display: flex; }
+        nav ul li { margin-right: 20px; }
+        nav ul li a { color: #e5e5e5; text-decoration: none; font-size: 14px; transition: color 0.3s; }
+        nav ul li a:hover, nav ul li a.active { color: #fff; font-weight: bold; }
+
+        .right-nav { display: flex; align-items: center; }
+        .search-box { display: flex; align-items: center; background:transparent; border: 1px solid #ccc; padding: 4px 8px; border-radius: 4px;}
+        .search-box .search-icon { width: 18px; height: 18px; filter: invert(1); margin-right: 5px;}
+        .search-box input { background: transparent; border: none; color: white; outline: none; }
+
+        .profile-dropdown { margin-left: 20px; position: relative; cursor: pointer; display: flex; align-items: center; }
+        .profile-dropdown img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+        .profile-dropdown:hover .dropdown-content { display: block; }
+        
+        .dropdown-content { display: none; position: absolute; background-color: rgba(0, 0, 0, 0.9); min-width: 180px; z-index: 1; right: 0; top: 40px; border: 1px solid rgba(255,255,255,0.15); }
+        .dropdown-content a { color: white; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; }
+        .dropdown-content a:hover { background-color: #333; }
+
+        main { padding: 0 50px; }
+        .main-title { font-size: 2.5rem; margin-top: 20px; margin-bottom: 30px;}
+
+        .content-row { margin-bottom: 40px; }
+        .content-row h2 { font-size: 1.5rem; text-transform: capitalize; }
+        
+        .row-container { position: relative; }
+        .movies { display: flex; gap: 10px; overflow-x: hidden; scroll-behavior: smooth; padding: 10px 0;}
+        
+        .movie-item { 
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .movie-item img { 
+            width: 280px; 
+            height: 160px; 
+            border-radius: 4px; 
+            object-fit: cover;
+            display: block;
+        }
+
+        .movie-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .movie-item::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: white;
+            text-shadow: 0 0 15px rgba(0,0,0,0.7);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 2;
+        }
+
+        .movie-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .movie-item:hover::before,
+        .movie-item:hover::after {
+            opacity: 1;
+        }
+        
+        .movie-item:hover img { 
+            transform: none; 
+        }
+
+        .tag {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background-color: #e50914;
+            color: white;
+            padding: 3px 8px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 3px;
+            z-index: 3;
+        }
+        
+        .scroll-arrow {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            margin: auto 0;
+            background-color: rgba(20, 20, 20, 0.6);
+            border: none;
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            z-index: 6;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .row-container:hover .scroll-arrow {
+            opacity: 1;
+        }
+        
+        .scroll-arrow.left { left: -50px; }
+        .scroll-arrow.right { right: -50px; }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <header class="main-header">
+            <div class="left-nav">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/2560px-Netflix_2015_logo.svg.png" alt="Netflix Logo" class="netflix-logo">
+                <nav>
+                    <ul>
+                        <li><a href="#" id="home-link">Inicio</a></li>
+                        <li><a href="#" id="series-link">Series</a></li>
+                        <li><a href="#" id="peliculas-link" class="active">Películas</a></li>
+                        <li><a href="#" id="milista-link">Mi lista</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="right-nav">
+                <form onsubmit="handleSearch(event)">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Buscar">
+                    </div>
+                </form>
+                <!-- CÓDIGO CORRECTO ▼ -->
+<div class="dropdown-content">
+    <a href="profiles.html">Cambiar perfil</a> <!-- ¡Enlace corregido! -->
+    <a id="cuenta-link" href="#">Configuración</a>
+    <a href="#" onclick="logout()">Cerrar sesión</a>
+</div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <h1 class="main-title">Películas</h1>
+
+            <section class="content-row">
+                <h2>Accion</h2>
+                <div class="row-container">
+                    <button class="scroll-arrow left" onclick="scrollRow('action-movies', -1)">&#x276E;</button>
+                    <div class="movies" id="action-movies">
+                        <div class="movie-item"><img src="https://www.themoviedb.org/t/p/w533_and_h300_bestv2/vVpEOvdxVBP2aV166j5Xlvb5Cdc.jpg" alt="John Wick 2"></div>
+                        <div class="movie-item"><img src="https://th.bing.com/th/id/OIP.m_QDGT3zsFLNaOBFuodTDgHaEK?w=318&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" alt="Warfare"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/DdxBqCCDenhuJu6ltIUKM0330jTE3tuOqa9cI1HPerY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/bGF2YW5ndWFyZGlh/LmNvbS9wZWxpY3Vs/YXMtc2VyaWVzL2lt/YWdlcy9hbGwvbW92/aWUvYmFja2Ryb3Bz/LzIwMjMvMS9tb3Zp/ZS02NDYzODkvdzEy/ODAvNkpVMnlzUlZP/SHFhdjBIczZCVXY0/bXZ2RHhaLmpwZw" alt="El Piloto"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/mDyM-iK2wYYstyL3VGJG2BqNtOqMVrPv4Hb7HX2U-DQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWdt/ZWRpYS5lbHBvcHVs/YXIucGUvNjQweDM1/OC9lbHBvcHVsYXIv/b3JpZ2luYWwvMjAy/Mi8xMS8xNS82Mzc0/NmMyMjI0MThjYjQ4/MzU0Y2QxMTEud2Vi/cA" alt="Bala Perdida"></div>
+                    </div>
+                    <button class="scroll-arrow right" onclick="scrollRow('action-movies', 1)">&#x276F;</button>
+                </div>
+            </section>
+
+            <section class="content-row">
+                <h2>Comedia</h2>
+                <div class="row-container">
+                    <button class="scroll-arrow left" onclick="scrollRow('comedy-movies', -1)">&#x276E;</button>
+                    <div class="movies" id="comedy-movies">
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/lZX6d7krcWY_Yp7-aZPFrtus6oGq8afy-K48UkGowCE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tLm1l/ZGlhLWFtYXpvbi5j/b20vaW1hZ2VzL1Mv/cHYtdGFyZ2V0LWlt/YWdlcy9lZTA0NjFm/MTkzMjQ0OTkzM2Yz/NDBjMTJjNjlmYjk2/ZmE3MGE1NTA2MTU4/MGMzYjMwMWZlYWQy/YmU3YmNjM2VlLmpw/Zw" alt="Norbit"><span class="tag">Nos deja pronto</span></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/HqLC7gg4_TObaHdb7s2lp-6nNq2-ENxdRLv_ZxurGvY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jaW5l/bnQuY29tL2ltYWdl/cy9Dcml0aWNhcy9E/ZXNwaWNhYmxlX21l/XzIuanBn" alt="Mi Villano Favorito 3"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/yr_pZU407GBRaypr46MCR1_3ykHvN0a3gWUYGsSag0o/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waWMu/YnN0YXJzdGF0aWMu/Y29tL3VnYy81MDIy/YmQwN2Y5OWE0ZjA0/NTExYzI1ZDNkZDlh/YTczZi5qcGdAMzIw/d18xODBoXzFlXzFj/XzkwcQ" alt="Un Jefe en Pañales"></div>
+                        <div class="movie-item"><img src="https://imgs.search.brave.com/XWLsiPfl72X40JL3-UHCKSoNNVBrirfaJIQaBihuw-k/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMubWlsZW5pby5j/b20va1ZpS0M1R3FZ/ckZZWE9ndXFiX0l5/a190Qm9jPS8zNDV4/MTk0L3VwbG9hZHMv/bWVkaWEvMjAyNS8w/Mi8yMy9ydWJpYXMt/aGVybWFub3Mtd2F5/YW5zLWNvbmZpcm1h/bi1zZWN1ZWxhLmpw/Zw" alt="¿Y dónde están las rubias?"></div>
+                    </div>
+                    <button class="scroll-arrow right" onclick="scrollRow('comedy-movies', 1)">&#x276F;</button>
+                </div>
+            </section>
+
+            <section class="content-row">
+                <h2>infantiles</h2>
+                <div class="row-container">
+                     <button class="scroll-arrow left" onclick="scrollRow('kids-movies', -1)">&#x276E;</button>
+                    <div class="movies" id="kids-movies">
+                        <div class="movie-item"><img src="https://tse3.mm.bing.net/th/id/OIP.z7eb16Q67XxNrX8FquNfaAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Hotel Transylvania 3"></div>
+                        <div class="movie-item"><img src="https://tse3.mm.bing.net/th/id/OIP.HLG0ySxGL-B7pwTzeqV0cQHaD4?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Shrek 2"><span class="tag">Nos deja pronto</span></div>
+                        <div class="movie-item"><img src="https://tse4.mm.bing.net/th/id/OIP.179T_zi3V4vJPdWZ-kXHBwHaFX?w=640&h=464&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Minions"></div>
+                        <div class="movie-item"><img src="https://th.bing.com/th/id/R.59ac08ae61c6b9b976e9ade17760a545?rik=UQ4JxxDgp1jarQ&pid=ImgRaw&r=0" alt="Alvin y las Ardillas 3"></div>
+                    </div>
+                     <button class="scroll-arrow right" onclick="scrollRow('kids-movies', 1)">&#x276F;</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

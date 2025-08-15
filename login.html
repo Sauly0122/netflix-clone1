@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - Iniciar Sesión</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            height: 100%;
+            overflow: hidden; /* Evita barras de scroll innecesarias */
+        }
+
+        /* --- CONTENEDOR DEL FONDO --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* La imagen de fondo tipo collage */
+            background-image: url('https://imgs.search.brave.com/uTx-P17cIf5eKyGUk-PULWp707_hC9Fo5NDgYzl10PY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/dGVsZWFkaGVzaXZv/LmNvbS9lcy9pbWcv/Zm9tY29sMDAybW92/XzUtanBnL2ZvbGRl/ci9wcm9kdWN0cy1k/ZXRhbGxlLW11ZXN0/cmFzLWdyYW5kZXMv/Zm90b211cmFsZXMt/Y29sbGFnZS1wb3N0/ZXJzLWRlLXBlbGlj/dWxhcy04MC15LTkw/LmpwZw');
+            background-size: cover;
+            background-position: center;
+            z-index: 1; /* Se queda detrás de todo */
+        }
+
+        /* --- CAPA OSCURA SUPERPUESTA --- */
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Gradiente sutil para enfocar la vista en el centro */
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.8) 100%);
+            z-index: 2; /* Se pone encima del fondo pero debajo del contenido */
+        }
+        
+        /* --- CABECERA CON EL LOGO --- */
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 50px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+        
+                .header .netflix-logo {
+            width: 160px; /* Define el ancho que quieras */
+            height: auto;  /* Esto es clave: el alto se ajusta solo para no deformarse */
+        }
+        
+        /* --- CONTENIDO PRINCIPAL --- */
+        .login-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 3; /* Asegura que esté por encima del fondo y la capa oscura */
+        }
+        
+        .login-box {
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 60px;
+            border-radius: 8px;
+            width: 320px;
+            max-width: 100%;
+        }
+        
+        h1 { font-size: 2.2rem; margin-top: 0; margin-bottom: 25px; font-weight: 700; }
+        
+        .input-group { margin-bottom: 20px; }
+        .input-group input {
+            width: 100%;
+            padding: 16px;
+            background-color: #333;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        
+        .login-button {
+            width: 100%;
+            padding: 16px;
+            background-color: #e50914;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background-color 0.2s;
+        }
+        .login-button:hover { background-color: #c40812; }
+
+        .signup-link { margin-top: 40px; color: #737373; font-size: 1rem;}
+        .signup-link a { color: white; text-decoration: none; font-weight: 500; }
+        .signup-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="background-container"></div>
+    <div class="background-overlay"></div>
+
+        <header class="header">
+        <svg class="netflix-logo" viewBox="0 0 111 30" fill="#e50914">
+            <path d="M105.062 14.28L111 30V0.54L105.062 14.28Z" fill-opacity="0.7"></path>
+            <path d="M105.062 14.28L111 0.54V30L105.062 14.28Z"></path>
+            <path d="M94.625 0.54H88.5V30H94.625V0.54Z"></path>
+            <path d="M82.125 0.54H76V30H82.125V0.54Z"></path>
+            <path d="M74.4375 0.54L68.8125 15.21L63.125 0.54H56.9375V30H63.125V14.28L68.8125 28.35L74.4375 14.28V30H80.625V0.54H74.4375Z"></path>
+            <path d="M53.0625 0.54H47.25L41.375 15.27L35.5 0.54H29.6875V30H35.5V14.52L41.375 28.8L47.25 14.52V30H53.0625V0.54Z"></path>
+            <path d="M25.875 17.58L20.8125 14.4V30H26.3125V11.28L31.8125 14.4V0.54H25.875V17.58Z"></path>
+            <path d="M19.5 16.02L13.8125 12.6V30H19.5V16.02Z" fill-opacity="0.7"></path>
+            <path d="M19.5 16.02L13.8125 12.6V0.54H19.5V16.02Z"></path>
+            <path d="M5.1875 0.54H0V30H5.8125V17.58L10.875 20.7V0.54H5.1875Z"></path>
+        </svg>
+    </header>
+
+    <div class="login-container">
+        <div class="login-box">
+            <h1>Iniciar Sesión</h1>
+            <form id="login-form">
+                <div class="input-group">
+                    <input type="email" id="login-email" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="login-password" placeholder="Contraseña" required>
+                </div>
+                <button type="submit" class="login-button">Iniciar Sesión</button>
+            </form>
+            <p class="signup-link">¿Primera vez en Netflix? <a href="signup.html">Suscríbete ahora.</a></p>
+        </div>
+    </div>
+
+    <!-- Asegúrate de que tu script.js está en la misma carpeta -->
+    <script src="script.js"></script>
+</body>
+</html>

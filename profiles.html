@@ -1,0 +1,163 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - ¿Quién está viendo ahora?</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #0b0b0b;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .profiles-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #8b0000 0%, #0b0b0b 80%);
+            position: relative;
+            padding: 0 2vw;
+        }
+
+        .netflix-logo {
+            width: 150px;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 3.5vw;
+            font-weight: 400;
+            margin-bottom: 2rem;
+            color: #fff;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+        }
+
+        .profiles {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2vw;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .profile {
+            cursor: pointer;
+            text-align: center;
+            position: relative;
+        }
+
+        .profile img {
+            width: 10vw;
+            height: 10vw;
+            min-width: 80px;
+            min-height: 80px;
+            border-radius: 4px;
+            border: 3px solid transparent;
+            object-fit: cover;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .profile:hover img {
+            border-color: red;
+            transform: scale(1.05);
+        }
+
+        .profile span {
+            display: block;
+            margin-top: 0.8rem;
+            color: #aaa;
+            font-size: 1.3vw;
+        }
+
+        .profile:hover span {
+            color: white;
+        }
+
+        .edit-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 4px;
+        }
+
+        .edit-overlay img {
+            width: 40%; height: 40%;
+            filter: invert(1);
+        }
+
+        .add-profile .add-icon {
+            width: 10vw;
+            height: 10vw;
+            min-width: 80px;
+            min-height: 80px;
+            border-radius: 4px;
+            background-color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3vw;
+            border: 3px solid transparent;
+        }
+
+        .add-profile:hover .add-icon {
+            background-color: #555;
+            border-color: red;
+        }
+
+        .manage-profiles {
+            margin-top: 3rem;
+        }
+
+        .manage-profiles button {
+            background-color: transparent;
+            color: #aaa;
+            border: 1px solid #aaa;
+            padding: 0.5rem 1.5rem;
+            font-size: 1.2vw;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .manage-profiles button:hover {
+            color: white;
+            border-color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="profiles-container">
+        <header>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/2560px-Netflix_2015_logo.svg.png" alt="Netflix Logo" class="netflix-logo">
+        </header>
+        <h1 id="main-title">¿Quién está viendo ahora?</h1>
+
+        <div class="profiles" id="profiles-list">
+            <!-- Aquí se insertarán perfiles desde JS -->
+        </div>
+
+        <div class="manage-profiles">
+            <button id="manage-button" onclick="toggleManageMode()">Administrar perfiles</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+</body>
+</html>
